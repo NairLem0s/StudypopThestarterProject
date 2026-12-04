@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyPop — Aprende ao teu ritmo</title>
+  <style>
+    /* ---------- 1. Cores e estilos base ---------- */
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --green-soft: #e8f8d9;
+      --blue: #1cb0f6;
+      --blue-soft: #e5f6ff;
+      --yellow: #ffc800;
+      --yellow-soft: #fff7d6;
+      --red: #ff4b4b;
+      --ink: #263238;
+      --muted: #718096;
+      --line: #e5e9ef;
+      --surface: #ffffff;
+      --page: #f7f9fc;
+      --radius: 20px;
+      --shadow: 0 3px 0 rgba(30, 45, 60, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell { min-height: 100vh; }
+
+    /* ---------- 2. Cabeçalho e navegação ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -.6px;
+      color: var(--green-dark);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: var(--green);
+      color: white;
+      border-radius: 13px;
+      box-shadow: 0 3px 0 var(--green-dark);
+      font-size: 1.3rem;
+    }
+
+    .nav-tabs { display: flex; gap: 8px; }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .nav-btn:hover { background: var(--page); color: var(--ink); }
+    .nav-btn.active { color: var(--green-dark); background: var(--green-soft); }
+
+    /* ---------- 3. Estrutura e componentes reutilizáveis ---------- */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 24px 70px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .page-heading { margin-bottom: 24px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green-dark);
+      font-size: .75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -1.2px; }
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    p { line-height: 1.55; }
+    .subheading { color: var(--muted); margin: 8px 0 0; }
+
+    .panel, .subject-card, .topic-row, .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel { padding: 24px; }
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .field { display: grid; gap: 8px; margin: 18px 0; }
+    .field label { font-size: .88rem; font-weight: 800; }
+    .field input {
+      width: 100%;
+      padding: 14px 15px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      color: var(--ink);
+      background: white;
+    }
+    .field input:focus { border-color: var(--blue); }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-weight: 900;
+      transition: transform .12s, filter .12s;
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-secondary {
+      background: var(--blue-soft);
+      color: #0876a8;
+      box-shadow: 0 3px 0 #b6e6fb;
+    }
+    .btn-quiet { background: var(--page); color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: #fff0f0; color: #c62828; border: 1px solid #ffd1d1; }
+    .btn-small { padding: 8px 11px; border-radius: 10px; font-size: .82rem; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .hero {
+      background: linear-gradient(120deg, #e8f8d9, #e5f6ff);
+      border: 1px solid #d8efc7;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .hero p { color: #52616b; max-width: 590px; margin-bottom: 0; }
+    .hero-emoji { font-size: 4rem; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 14px;
+    }
+
+    .subject-list { display: grid; gap: 14px; }
+    .subject-card { padding: 18px; }
+    .subject-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .subject-name { font-size: 1.08rem; font-weight: 900; }
+    .subject-meta { color: var(--muted); font-size: .86rem; margin-top: 5px; }
+    .topic-list { display: grid; gap: 9px; margin-top: 15px; }
+    .topic-row {
+      box-shadow: none;
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topic-name { font-weight: 700; }
+    .topic-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .empty-state {
+      border: 2px dashed #dce3eb;
+      border-radius: var(--radius);
+      padding: 30px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,.65);
+    }
+    .empty-state .emoji { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+
+    .notice {
+      background: var(--yellow-soft);
+      border: 1px solid #f4df91;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #735c00;
+      font-size: .86rem;
+      line-height: 1.5;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: .76rem;
+      font-weight: 900;
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    /* ---------- 4. Ecrã do quiz ---------- */
+    .quiz-wrap { max-width: 720px; margin: 0 auto; }
+    .quiz-topline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .progress-track {
+      height: 12px;
+      flex: 1;
+      border-radius: 999px;
+      background: #e5e9ef;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--green);
+      border-radius: inherit;
+      transition: width .25s;
+    }
+    .quiz-card { padding: clamp(20px, 5vw, 34px); }
+    .question-type { color: var(--green-dark); font-size: .76rem; font-weight: 900; text-transform: uppercase; }
+    .question-text { font-size: clamp(1.35rem, 4vw, 1.8rem); margin: 12px 0 22px; line-height: 1.25; }
+    .answer-list { display: grid; gap: 11px; }
+    .answer-option {
+      border: 2px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .answer-option:hover { background: #f8fbff; border-color: #b7dff2; }
+    .answer-option.selected { border-color: var(--blue); background: var(--blue-soft); }
+    .answer-option.correct { border-color: var(--green); background: var(--green-soft); }
+    .answer-option.wrong { border-color: var(--red); background: #fff0f0; }
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .feedback { min-height: 25px; font-weight: 900; }
+    .feedback.good { color: var(--green-dark); }
+    .feedback.bad { color: #d33b3b; }
+    .result-score { font-size: 3.5rem; font-weight: 950; color: var(--green-dark); letter-spacing: -2px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: white;
+      padding: 12px 17px;
+      border-radius: 12px;
+      font-weight: 750;
+      transition: .2s;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      .topbar-inner { padding: 12px 16px; flex-wrap: wrap; }
+      .nav-tabs { width: 100%; }
+      .nav-btn { flex: 1; padding: 9px 7px; font-size: .82rem; }
+      main { padding: 24px 16px 50px; }
+      .two-column { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; }
+      .hero-emoji { font-size: 2.8rem; }
+      .subject-top { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho com o nome da app e as tabs principais -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark">✦</span>
+          <span>StudyPop</span>
+        </div>
+        <nav class="nav-tabs" aria-label="Navegação principal">
+          <button class="nav-btn active" data-view="learn">Aprender</button>
+          <button class="nav-btn" data-view="subjects">Disciplinas</button>
+          <button class="nav-btn" data-view="quizSetup">Fazer quiz</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: introduzir disciplinas e temas -->
+      <section id="learn" class="view active">
+        <div class="page-heading">
+          <p class="eyebrow">Pequenos passos, grandes conquistas</p>
+          <h1>O que aprendeste hoje?</h1>
+          <p class="subheading">Adiciona uma disciplina e regista os temas que abordaste.</p>
+        </div>
+
+        <div class="hero">
+          <div>
+            <span class="pill">✦ A tua jornada de aprendizagem</span>
+            <h2 style="font-size:1.45rem; margin-top:13px;">Cada tema conta!</h2>
+            <p>Guarda o que aprendeste e transforma os teus apontamentos em momentos de prática.</p>
+          </div>
+          <div class="hero-emoji" aria-hidden="true">📚</div>
+        </div>
+
+        <div class="two-column">
+          <form id="addSubjectForm" class="panel">
+            <h2>Adicionar disciplina</h2>
+            <p class="subheading">Começa por criar ou selecionar uma disciplina.</p>
+            <div class="field">
+              <label for="subjectName">Nome da disciplina</label>
+              <input id="subjectName" type="text" placeholder="Ex.: Ciências Naturais" maxlength="60" required>
+            </div>
+            <button class="btn btn-primary" type="submit">+ Adicionar disciplina</button>
+          </form>
+
+          <form id="addTopicForm" class="panel">
+            <h2>Adicionar tema</h2>
+            <p class="subheading">Regista um tema numa disciplina que já existe.</p>
+            <div class="field">
+              <label for="topicSubject">Disciplina</label>
+              <select id="topicSubject" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:white;color:var(--ink);" required>
+                <option value="">Seleciona uma disciplina</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="topicName">Nome do tema</label>
+              <input id="topicName" type="text" placeholder="Ex.: Sistema digestivo" maxlength="100" required>
+            </div>
+            <button class="btn btn-secondary" type="submit">+ Guardar tema</button>
+          </form>
+        </div>
+        <div class="notice" style="margin-top:20px;">
+          <strong>Nota:</strong> nesta versão, os dados ficam guardados neste browser. A geração de perguntas usa conteúdo de demonstração; ainda não existe ligação a um serviço de AI.
+        </div>
+      </section>
+
+      <!-- TAB 2: consultar, editar e eliminar temas -->
+      <section id="subjects" class="view">
+        <div class="page-heading">
+          <p class="eyebrow">O teu espaço de estudo</p>
+          <h1>As minhas disciplinas</h1>
+          <p class="subheading">Consulta e gere as disciplinas e os temas que guardaste.</p>
+        </div>
+        <div id="subjectList" class="subject-list"></div>
+      </section>
+
+      <!-- TAB 3: escolher disciplina, tema e modo do quiz -->
+      <section id="quizSetup" class="view">
+        <div class="page-heading">
+          <p class="eyebrow">Está na hora de praticar</p>
+          <h1>Prepara o teu quiz</h1>
+          <p class="subheading">Escolhe uma disciplina e decide como queres testar os teus conhecimentos.</p>
+        </div>
+        <div class="panel" style="max-width:680px;">
+          <div class="field">
+            <label for="quizSubject">1. Escolhe uma disciplina</label>
+            <select id="quizSubject" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:white;color:var(--ink);">
+              <option value="">Seleciona uma disciplina</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>2. Escolhe o tipo de quiz</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <button type="button" class="mode-choice btn btn-quiet" data-mode="topic">🎯 Por tema</button>
+              <button type="button" class="mode-choice btn btn-quiet" data-mode="general">🌟 Quiz geral</button>
+            </div>
+          </div>
+          <div id="topicPicker" class="field" hidden>
+            <label for="quizTopic">3. Escolhe um tema</label>
+            <select id="quizTopic" style="width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:white;color:var(--ink);">
+              <option value="">Seleciona um tema</option>
+            </select>
+          </div>
+          <div id="quizSetupInfo" class="notice" style="margin:18px 0;">
+            O quiz terá 10 perguntas de escolha múltipla e verdadeiro/falso.
+          </div>
+          <button id="startQuizBtn" class="btn btn-primary" disabled>Começar quiz · 10 perguntas</button>
+        </div>
+      </section>
+
+      <!-- Ecrã do quiz: é mostrado por cima das tabs quando o quiz começa -->
+      <section id="quizPlay" class="view">
+        <div class="quiz-wrap">
+          <div class="quiz-topline">
+            <button id="exitQuizBtn" class="btn btn-quiet btn-small">✕ Sair</button>
+            <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+            <strong id="questionCounter">1/10</strong>
+          </div>
+          <div id="quizContent" class="quiz-card"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ---------- 1. Estado da aplicação ---------- */
+
+    // A aplicação guarda as disciplinas e os temas nesta variável.
+    let subjects = loadSubjects();
+    let selectedMode = "";
+    let currentQuiz = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answerLocked = false;
+    let activeViewBeforeQuiz = "quizSetup";
+
+    // Cria algumas disciplinas de exemplo para a primeira utilização.
+    function getDefaultSubjects() {
+      return [
+        {
+          id: createId(),
+          name: "Matemática",
+          topics: [
+            { id: createId(), name: "Frações", questions: [] },
+            { id: createId(), name: "Equações", questions: [] },
+            { id: createId(), name: "Geometria", questions: [] }
+          ]
+        },
+        {
+          id: createId(),
+          name: "Português",
+          topics: [
+            { id: createId(), name: "Classes de palavras", questions: [] },
+            { id: createId(), name: "Compreensão de texto", questions: [] }
+          ]
+        },
+        {
+          id: createId(),
+          name: "Inglês",
+          topics: [
+            { id: createId(), name: "Present Simple", questions: [] },
+            { id: createId(), name: "Vocabulary", questions: [] }
+          ]
+        },
+        {
+          id: createId(),
+          name: "Ciências Naturais",
+          topics: [
+            { id: createId(), name: "Sistema digestivo", questions: [] },
+            { id: createId(), name: "Ecossistemas", questions: [] }
+          ]
+        },
+        {
+          id: createId(),
+          name: "História",
+          topics: [
+            { id: createId(), name: "Portugal Medieval", questions: [] },
+            { id: createId(), name: "Expansão marítima", questions: [] }
+          ]
+        }
+      ];
+    }
+
+    // Lê os dados guardados no browser. Se for a primeira utilização,
+    // começa com disciplinas de exemplo em vez de mostrar a app vazia.
+    function loadSubjects() {
+      try {
+        const savedSubjects = localStorage.getItem("studypop-subjects");
+        if (savedSubjects === null) return getDefaultSubjects();
+        const parsedSubjects = JSON.parse(savedSubjects);
+        return Array.isArray(parsedSubjects) ? parsedSubjects : getDefaultSubjects();
+      } catch (error) {
+        return getDefaultSubjects();
+      }
+    }
+
+    // Guarda o estado atual no localStorage.
+    function saveSubjects() {
+      // Alguns browsers podem bloquear o localStorage quando o HTML é aberto
+      // diretamente como ficheiro. Nesse caso, a app continua a funcionar
+      // durante a sessão, mas os dados não ficam persistidos.
+      try {
+        localStorage.setItem("studypop-subjects", JSON.stringify(subjects));
+        return true;
+      } catch (error) {
+        console.warn("Não foi possível guardar os dados neste browser:", error);
+        return false;
+      }
+    }
+
+    // Cria identificadores simples para disciplinas e temas.
+    function createId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    /* ---------- 2. Navegação entre tabs ---------- */
+
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === viewId);
+      });
+
+      // Atualiza as listas sempre que o utilizador muda de tab.
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(button => {
+      button.addEventListener("click", () => showView(button.dataset.view));
+    });
+
+    /* ---------- 3. Mensagens rápidas ---------- */
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    /* ---------- 4. Adicionar disciplinas ---------- */
+
+    document.getElementById("addSubjectForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const input = document.getElementById("subjectName");
+      const name = input.value.trim();
+
+      if (!name) return;
+
+      // Verifica se já existe uma disciplina com o mesmo nome.
+      const existing = subjects.find(subject => subject.name.toLowerCase() === name.toLowerCase());
+
+      if (existing) {
+        showToast("Essa disciplina já existe.");
+        return;
+      }
+
+      // Cria a disciplina com uma lista vazia de temas.
+      subjects.push({ id: createId(), name, topics: [] });
+      input.value = "";
+      renderAll();
+
+      // A interface é atualizada mesmo que o browser bloqueie o armazenamento.
+      const saved = saveSubjects();
+      showToast(saved
+        ? "Disciplina adicionada! 🎉"
+        : "Disciplina adicionada nesta sessão, mas não foi possível guardar no browser.");
+    });
+
+    /* ---------- 5. Adicionar temas ---------- */
+
+    document.getElementById("addTopicForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const subjectId = document.getElementById("topicSubject").value;
+      const topicInput = document.getElementById("topicName");
+      const topicName = topicInput.value.trim();
+      const subject = subjects.find(item => item.id === subjectId);
+
+      if (!subject || !topicName) return;
+
+      // Evita temas repetidos dentro da mesma disciplina.
+      const duplicate = subject.topics.some(topic => topic.name.toLowerCase() === topicName.toLowerCase());
+
+      if (duplicate) {
+        showToast("Este tema já existe nesta disciplina.");
+        return;
+      }
+
+      subject.topics.push({ id: createId(), name: topicName, questions: [] });
+      saveSubjects();
+      topicInput.value = "";
+      renderAll();
+      showToast("Tema guardado! ✨");
+    });
+
+    /* ---------- 6. Editar e eliminar temas ---------- */
+
+    function editTopic(subjectId, topicId) {
+      const subject = subjects.find(item => item.id === subjectId);
+      const topic = subject?.topics.find(item => item.id === topicId);
+      if (!topic) return;
+
+      const updatedName = prompt("Editar nome do tema:", topic.name);
+      if (updatedName === null) return;
+
+      const cleanName = updatedName.trim();
+      if (!cleanName) {
+        showToast("O nome do tema não pode ficar vazio.");
+        return;
+      }
+
+      const duplicate = subject.topics.some(item =>
+        item.id !== topicId && item.name.toLowerCase() === cleanName.toLowerCase()
+      );
+
+      if (duplicate) {
+        showToast("Já existe um tema com esse nome.");
+        return;
+      }
+
+      topic.name = cleanName;
+
+      // Ao editar um tema, as perguntas antigas associadas são eliminadas.
+      topic.questions = [];
+      saveSubjects();
+      renderAll();
+      showToast("Tema atualizado. As perguntas antigas foram eliminadas.");
+    }
+
+    function deleteTopic(subjectId, topicId) {
+      const subject = subjects.find(item => item.id === subjectId);
+      if (!subject) return;
+
+      const topic = subject.topics.find(item => item.id === topicId);
+      if (!topic) return;
+
+      const confirmed = confirm(`Queres eliminar o tema "${topic.name}" e as perguntas associadas?`);
+      if (!confirmed) return;
+
+      // Remover o tema também remove os dados de perguntas que lhe pertencem.
+      subject.topics = subject.topics.filter(item => item.id !== topicId);
+      saveSubjects();
+      renderAll();
+      showToast("Tema eliminado.");
+    }
+
+    /* ---------- 7. Atualizar listas e menus ---------- */
+
+    function renderAll() {
+      renderSubjectOptions();
+      renderSubjectList();
+      renderQuizTopicOptions();
+      updateQuizSetup();
+    }
+
+    function renderSubjectOptions() {
+      const topicSubject = document.getElementById("topicSubject");
+      const quizSubject = document.getElementById("quizSubject");
+      const previousTopicSubject = topicSubject.value;
+      const previousQuizSubject = quizSubject.value;
+
+      topicSubject.innerHTML = '<option value="">Seleciona uma disciplina</option>';
+      quizSubject.innerHTML = '<option value="">Seleciona uma disciplina</option>';
+
+      subjects.forEach(subject => {
+        const optionA = new Option(subject.name, subject.id);
+        const optionB = new Option(subject.name, subject.id);
+        topicSubject.add(optionA);
+        quizSubject.add(optionB);
+      });
+
+      if (subjects.some(item => item.id === previousTopicSubject)) topicSubject.value = previousTopicSubject;
+      if (subjects.some(item => item.id === previousQuizSubject)) quizSubject.value = previousQuizSubject;
+    }
+
+    function renderSubjectList() {
+      const container = document.getElementById("subjectList");
+
+      if (subjects.length === 0) {
+        container.innerHTML = '<div class="empty-state"><span class="emoji">📘</span><strong>Ainda não tens disciplinas.</strong><p>Vai a “Aprender” para adicionares a primeira.</p></div>';
+        return;
+      }
+
+      container.innerHTML = subjects.map(subject => `
+        <article class="subject-card">
+          <div class="subject-top">
+            <div>
+              <div class="subject-name">📚 ${escapeHTML(subject.name)}</div>
+              <div class="subject-meta">${subject.topics.length} ${subject.topics.length === 1 ? "tema" : "temas"}</div>
+            </div>
+            <button class="btn btn-secondary btn-small" onclick="openQuizForSubject('${subject.id}')">Fazer quiz</button>
+          </div>
+          <div class="topic-list">
+            ${subject.topics.length ? subject.topics.map(topic => `
+              <div class="topic-row">
+                <span class="topic-name">${escapeHTML(topic.name)}</span>
+                <div class="topic-actions">
+                  <button class="btn btn-quiet btn-small" onclick="editTopic('${subject.id}','${topic.id}')">Editar</button>
+                  <button class="btn btn-danger btn-small" onclick="deleteTopic('${subject.id}','${topic.id}')">Eliminar</button>
+                </div>
+              </div>
+            `).join("") : '<p class="subheading">Ainda não foram adicionados temas.</p>'}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderQuizTopicOptions() {
+      const subjectId = document.getElementById("quizSubject").value;
+      const topicSelect = document.getElementById("quizTopic");
+      const previousTopic = topicSelect.value;
+      const subject = subjects.find(item => item.id === subjectId);
+
+      topicSelect.innerHTML = '<option value="">Seleciona um tema</option>';
+
+      if (!subject) return;
+
+      subject.topics.forEach(topic => {
+        topicSelect.add(new Option(topic.name, topic.id));
+      });
+
+      if (subject.topics.some(item => item.id === previousTopic)) topicSelect.value = previousTopic;
+    }
+
+    function openQuizForSubject(subjectId) {
+      document.getElementById("quizSubject").value = subjectId;
+      selectedMode = "";
+      document.querySelectorAll(".mode-choice").forEach(button => button.classList.remove("btn-primary"));
+      renderQuizTopicOptions();
+      updateQuizSetup();
+      showView("quizSetup");
+    }
+
+    /* ---------- 8. Configurar o quiz ---------- */
+
+    document.getElementById("quizSubject").addEventListener("change", () => {
+      renderQuizTopicOptions();
+      updateQuizSetup();
+    });
+
+    document.getElementById("quizTopic").addEventListener("change", updateQuizSetup);
+
+    document.querySelectorAll(".mode-choice").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedMode = button.dataset.mode;
+
+        document.querySelectorAll(".mode-choice").forEach(item => {
+          item.classList.toggle("btn-primary", item === button);
+          item.classList.toggle("btn-quiet", item !== button);
+        });
+
+        document.getElementById("topicPicker").hidden = selectedMode !== "topic";
+        updateQuizSetup();
+      });
+    });
+
+    function updateQuizSetup() {
+      const subject = subjects.find(item => item.id === document.getElementById("quizSubject").value);
+      const topicId = document.getElementById("quizTopic").value;
+      const topic = subject?.topics.find(item => item.id === topicId);
+      const hasTopics = !!subject && subject.topics.length > 0;
+      let canStart = false;
+      let message = "O quiz terá 10 perguntas de escolha múltipla e verdadeiro/falso.";
+
+      if (!subject) {
+        message = "Seleciona uma disciplina para continuares.";
+      } else if (!hasTopics) {
+        message = "Esta disciplina ainda não tem temas. Adiciona pelo menos um tema para criares um quiz.";
+      } else if (selectedMode === "topic") {
+        canStart = !!topic;
+        message = topic ? `O quiz vai abordar: ${topic.name}.` : "Seleciona um tema para continuares.";
+      } else if (selectedMode === "general") {
+        canStart = true;
+        message = `O quiz vai incluir todos os ${subject.topics.length} temas desta disciplina.`;
+      } else {
+        message = "Escolhe se queres fazer um quiz por tema ou um quiz geral.";
+      }
+
+      document.getElementById("quizSetupInfo").textContent = message;
+      document.getElementById("startQuizBtn").disabled = !canStart;
+    }
+
+    /* ---------- 9. Gerar perguntas de demonstração ---------- */
+
+    // Esta função simula a resposta de uma AI.
+    // Para integrar uma AI real, substitui o conteúdo desta função por uma chamada a uma API.
+    function generateDemoQuestions(topicNames) {
+      const questions = [];
+
+      // Cria 10 perguntas e alterna entre escolha múltipla e verdadeiro/falso.
+      for (let index = 0; index < 10; index++) {
+        const topicName = topicNames[index % topicNames.length];
+        const isTrueFalse = index % 2 === 1;
+
+        if (isTrueFalse) {
+          questions.push({
+            type: "truefalse",
+            topic: topicName,
+            text: `Esta afirmação está relacionada com o tema "${topicName}".`,
+            answers: ["Verdadeiro", "Falso"],
+            correct: 0,
+            explanation: "Pergunta de demonstração: numa integração real, a AI deve criar uma afirmação factual e validar a resposta."
+          });
+        } else {
+          questions.push({
+            type: "multiple",
+            topic: topicName,
+            text: `Qual destas opções está relacionada com o estudo de "${topicName}"?`,
+            answers: [
+              `Os conceitos de ${topicName}`,
+              "Um tema sem relação com a disciplina",
+              "Uma atividade de outra matéria",
+              "Nenhuma das opções"
+            ],
+            correct: 0,
+            explanation: "Pergunta de demonstração: numa integração real, a AI deve criar opções plausíveis e uma resposta correta."
+          });
+        }
+      }
+
+      return questions;
+    }
+
+    /* ---------- 10. Iniciar e apresentar o quiz ---------- */
+
+    document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
+
+    function startQuiz() {
+      const subject = subjects.find(item => item.id === document.getElementById("quizSubject").value);
+      if (!subject) return;
+
+      let selectedTopics = [];
+
+      if (selectedMode === "topic") {
+        const topic = subject.topics.find(item => item.id === document.getElementById("quizTopic").value);
+        if (!topic) return;
+        selectedTopics = [topic];
+      }
+
+      if (selectedMode === "general") {
+        selectedTopics = [...subject.topics];
+      }
+
+      if (selectedTopics.length === 0) return;
+
+      // As perguntas são geradas de novo sempre que um quiz é iniciado.
+      const topicNames = selectedTopics.map(topic => topic.name);
+      currentQuiz = generateDemoQuestions(topicNames);
+
+      // Guarda as perguntas geradas junto dos temas selecionados.
+      selectedTopics.forEach(topic => {
+        topic.questions = currentQuiz.filter(question => question.topic === topic.name);
+      });
+      saveSubjects();
+
+      currentQuestionIndex = 0;
+      score = 0;
+      answerLocked = false;
+      activeViewBeforeQuiz = "quizSetup";
+
+      showView("quizPlay");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const question = currentQuiz[currentQuestionIndex];
+      const total = currentQuiz.length;
+      const progress = (currentQuestionIndex / total) * 100;
+
+      document.getElementById("progressFill").style.width = `${progress}%`;
+      document.getElementById("questionCounter").textContent = `${currentQuestionIndex + 1}/${total}`;
+
+      const typeLabel = question.type === "multiple" ? "Escolha múltipla" : "Verdadeiro ou falso";
+      const content = document.getElementById("quizContent");
+
+      content.innerHTML = `
+        <span class="question-type">${typeLabel} · ${escapeHTML(question.topic)}</span>
+        <h2 class="question-text">${escapeHTML(question.text)}</h2>
+        <div class="answer-list">
+          ${question.answers.map((answer, index) => `
+            <button class="answer-option" data-answer="${index}">${escapeHTML(answer)}</button>
+          `).join("")}
+        </div>
+        <div class="quiz-footer">
+          <div id="answerFeedback" class="feedback"></div>
+          <button id="nextQuestionBtn" class="btn btn-primary" disabled>${currentQuestionIndex === total - 1 ? "Ver resultado" : "Continuar"}</button>
+        </div>
+      `;
+
+      content.querySelectorAll(".answer-option").forEach(button => {
+        button.addEventListener("click", () => selectAnswer(Number(button.dataset.answer)));
+      });
+
+      document.getElementById("nextQuestionBtn").addEventListener("click", nextQuestion);
+      answerLocked = false;
+    }
+
+    /* ---------- 11. Validar respostas e mostrar feedback ---------- */
+
+    function selectAnswer(answerIndex) {
+      if (answerLocked) return;
+
+      answerLocked = true;
+      const question = currentQuiz[currentQuestionIndex];
+      const isCorrect = answerIndex === question.correct;
+
+      if (isCorrect) score++;
+
+      document.querySelectorAll(".answer-option").forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.correct) button.classList.add("correct");
+        if (index === answerIndex && !isCorrect) button.classList.add("wrong");
+      });
+
+      const feedback = document.getElementById("answerFeedback");
+      feedback.textContent = isCorrect ? "Muito bem! +1 ⭐" : "Quase! Continua a praticar.";
+      feedback.className = `feedback ${isCorrect ? "good" : "bad"}`;
+      document.getElementById("nextQuestionBtn").disabled = false;
+    }
+
+    /* ---------- 12. Avançar e terminar o quiz ---------- */
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < currentQuiz.length) {
+        renderQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      const percentage = Math.round((score / currentQuiz.length) * 100);
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("questionCounter").textContent = `${currentQuiz.length}/${currentQuiz.length}`;
+
+      document.getElementById("quizContent").innerHTML = `
+        <div style="text-align:center;padding:18px 0;">
+          <div style="font-size:3.5rem;">🏆</div>
+          <p class="eyebrow">Quiz concluído</p>
+          <h2 style="font-size:1.7rem;">Bom trabalho!</h2>
+          <div class="result-score">${score}/${currentQuiz.length}</div>
+          <p class="subheading">Acertaste ${percentage}% das perguntas.</p>
+          <button id="backToSubjectsBtn" class="btn btn-primary" style="margin-top:18px;">Voltar às disciplinas</button>
+        </div>
+      `;
+
+      document.getElementById("backToSubjectsBtn").addEventListener("click", () => showView("subjects"));
+    }
+
+    document.getElementById("exitQuizBtn").addEventListener("click", () => {
+      const confirmed = confirm("Queres sair deste quiz? O progresso atual não será guardado.");
+      if (confirmed) showView(activeViewBeforeQuiz);
+    });
+
+    /* ---------- 13. Segurança básica ao apresentar texto ---------- */
+
+    // Evita que texto escrito pelo utilizador seja interpretado como HTML.
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    /* ---------- 14. Preparar a app quando a página abre ---------- */
+    renderAll();
+  </script>
+</body>
+</html>
