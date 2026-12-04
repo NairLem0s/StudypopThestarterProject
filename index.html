@@ -435,6 +435,7 @@
           <div id="quizSetupInfo" class="notice" style="margin:18px 0;">
             O quiz terá 10 perguntas de escolha múltipla e verdadeiro/falso.
           </div>
+          <div id="quizError" class="notice" role="alert" hidden style="margin:0 0 18px;border-color:#e5484d;color:#b42318;"></div>
           <button id="startQuizBtn" class="btn btn-primary" disabled>Começar quiz · 10 perguntas</button>
         </div>
       </section>
@@ -858,11 +859,39 @@
       return questions;
     }
 
+    // Pede as perguntas à Netlify Function (que fala com a OpenAI).
+    // A API key fica só no servidor, nunca neste ficheiro.
+    async function generateQuestionsWithAI(subjectName, topicNames) {
+      let response;
+      try {
+        response = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject: subjectName, topics: topicNames })
+        });
+      } catch (error) {
+        throw new Error("Sem ligação ao servidor. Verifica a tua internet e tenta novamente.");
+      }
+
+      let data = null;
+      try {
+        data = await response.json();
+      } catch (error) {
+        // Resposta sem JSON (ex.: a função não existe quando a página é aberta como ficheiro).
+      }
+
+      if (!response.ok || !data || !Array.isArray(data.questions)) {
+        throw new Error(data?.error || "Não foi possível gerar o quiz. Tenta novamente.");
+      }
+
+      return data.questions;
+    }
+
     /* ---------- 10. Iniciar e apresentar o quiz ---------- */
 
     document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
 
-    function startQuiz() {
+    async function startQuiz() {
       const subject = subjects.find(item => item.id === document.getElementById("quizSubject").value);
       if (!subject) return;
 
@@ -882,7 +911,26 @@
 
       // As perguntas são geradas de novo sempre que um quiz é iniciado.
       const topicNames = selectedTopics.map(topic => topic.name);
-      currentQuiz = generateDemoQuestions(topicNames);
+
+      // Loading state: desativa o botão e mostra que a IA está a trabalhar.
+      const startButton = document.getElementById("startQuizBtn");
+      const errorBox = document.getElementById("quizError");
+      const originalLabel = startButton.textContent;
+      errorBox.hidden = true;
+      startButton.disabled = true;
+      startButton.textContent = "⏳ A gerar perguntas…";
+
+      try {
+        currentQuiz = await generateQuestionsWithAI(subject.name, topicNames);
+      } catch (error) {
+        errorBox.textContent = `⚠️ ${error.message}`;
+        errorBox.hidden = false;
+        startButton.textContent = originalLabel;
+        updateQuizSetup();
+        return;
+      }
+
+      startButton.textContent = originalLabel;
 
       // Guarda as perguntas geradas junto dos temas selecionados.
       selectedTopics.forEach(topic => {
