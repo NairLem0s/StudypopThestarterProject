@@ -13,8 +13,6 @@ App web de estudo com quizzes. Guardas as tuas disciplinas e temas, escolhes o q
   - **Quiz geral:** perguntas sobre todos os temas da disciplina.
 - O quiz tem **10 perguntas** de escolha múltipla e verdadeiro/falso, com feedback imediato, explicação e pontuação final.
 
-Os dados (disciplinas e temas) ficam guardados no `localStorage` do teu browser. Não há contas nem base de dados, por isso não são partilhados entre dispositivos.
-
 ## Como usar
 
 1. Abre a app e vai a **Aprender**. Já vêm algumas disciplinas de exemplo.
