@@ -1,24 +1,36 @@
+
 # StudyPop
 
-App web de estudo com quizzes. Guardas as tuas disciplinas e temas, escolhes o que queres praticar e a app gera um quiz de 10 perguntas com IA.
+Transforma as disciplinas e os temas que estás a estudar em quizzes de 10 perguntas, gerados por IA em segundos. Feito para estudantes que querem treinar para os testes sem perder horas a inventar perguntas. Recebes feedback a cada resposta e uma pontuação no fim.
 
-🔗 **Online:** https://agent-6b1db6bf51dbb3a--studypopthestarterproject.netlify.app/
+**Ver online:** https://agent-6b1db6bf51dbb3a--studypopthestarterproject.netlify.app/
 
-## O que faz
+**Ver também:** [Pitch (30 s)](#) · [Motion da app](pitch/studypop-motion.html)
 
-- **Aprender** – adiciona disciplinas e, dentro de cada uma, os temas que estás a estudar.
-- **Disciplinas** – vê tudo o que guardaste, edita ou elimina temas e inicia um quiz.
-- **Fazer quiz** – escolhe uma disciplina e o tipo de quiz:
-  - **Por tema:** perguntas só sobre um tema.
-  - **Quiz geral:** perguntas sobre todos os temas da disciplina.
-- O quiz tem **10 perguntas** de escolha múltipla e verdadeiro/falso, com feedback imediato, explicação e pontuação final.
+## Como funciona
 
-## Como usar
+1. **Input** – escolhes uma disciplina e o tipo de quiz: **por tema** (um só tema) ou **geral** (todos os temas da disciplina).
+2. **IA** – a app envia a disciplina e os temas para uma Netlify Function, que pede à OpenAI 10 perguntas e valida a resposta.
+3. **Output** – respondes a 10 perguntas de escolha múltipla e verdadeiro/falso, com feedback imediato e pontuação final.
 
-1. Abre a app e vai a **Aprender**. Já vêm algumas disciplinas de exemplo.
-2. Adiciona uma disciplina e os temas que queres estudar.
-3. Vai a **Fazer quiz**, escolhe a disciplina e o tipo de quiz (por tema ou geral).
-4. Clica em **Começar quiz**. Enquanto a IA gera as perguntas, o botão mostra "A gerar perguntas…".
-5. Responde às 10 perguntas e vê o resultado no fim.
+As disciplinas e os temas ficam guardados no `localStorage` do browser. Não há contas nem base de dados.
 
-Se a geração falhar, aparece um aviso vermelho por cima do botão. Podes tentar outra vez.
+## Stack e decisões
+
+| Camada | Escolha | Porquê |
+| --- | --- | --- |
+| Frontend | HTML, CSS e JavaScript num só ficheiro (`index.html`) | Simples de editar e de publicar, sem build nem dependências. |
+| API | Netlify Function (`netlify/functions/chat.js`) + API da OpenAI | A API key fica só no servidor (`OPENAI_API_KEY`) e nunca chega ao browser. A função também valida as perguntas antes de as devolver. |
+| Deploy | Netlify, ligado a este repositório no GitHub | Cada push publica o site e a função juntos, de graça. |
+
+## Testes e próximos passos
+
+**O que aprendi com os testes**
+- As variáveis de ambiente do Netlify só entram em deploys feitos depois de serem criadas. É preciso fazer um novo deploy depois de adicionar a key.
+- Os erros da OpenAI ficam nos logs da função (*Logs → Functions → chat*), não na app. É aí que se descobre a causa.
+- _[Acrescenta aqui o que observaste ao pôr pessoas a usar a app.]_
+
+**v2**
+- Mostrar a explicação de cada resposta depois de responder.
+- Guardar o histórico de pontuações para ver a evolução por tema.
+- Contas de utilizador, para os dados não ficarem presos a um browser.
