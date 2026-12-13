@@ -5,7 +5,7 @@ Transforma as disciplinas e os temas que estás a estudar em quizzes de 10 pergu
 
 **Ver online:** https://agent-6b1db6bf51dbb3a--studypopthestarterproject.netlify.app/
 
-**Ver também:** [Pitch (30 s)](#) · [Motion da app](file:///Users/nair.lemos/Downloads/Studypop/video.html/video.html)
+**Ver também:** [Pitch (30 s)](#) · [Motion da app](https://studypopthestarterproject.netlify.app/pitch/video.html)
 
 ## Como funciona
 

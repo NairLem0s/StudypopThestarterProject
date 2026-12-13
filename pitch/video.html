@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studypop · Motion graphic de lançamento (30 s)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<style>
+  :root{--bg:#090909;--fg:#FFFFFF;--mut:#A1A1AA;--acc:#A1E934;--c1:#101010;--c2:#161616;--ln:#262626}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;transform:translate(-50%,-50%);
+    background:var(--bg);overflow:hidden;color:var(--fg);-webkit-font-smoothing:antialiased;
+    font-family:'Outfit',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+  .scene{position:absolute;inset:0;visibility:hidden;transform-origin:50% 50%}
+  .layer{position:absolute;inset:0}
+  .vignette{position:absolute;inset:0;pointer-events:none;z-index:50;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.55) 100%)}
+
+  /* Tipografia */
+  .title{position:absolute;font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap;z-index:10;text-shadow:0 0 80px #090909}
+  .title .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em;margin-bottom:-.12em}
+  .title .wi{display:inline-block;will-change:transform}
+  .center{left:0;right:0;text-align:center}
+  .acc{color:var(--acc)}
+  .sub{position:absolute;color:var(--mut);font-size:30px;font-weight:500;letter-spacing:-.01em;z-index:10;white-space:nowrap}
+
+  /* Logótipo */
+  .wordmark{position:absolute;left:0;right:0;text-align:center;font-weight:700;letter-spacing:-.05em;line-height:1;white-space:nowrap}
+  .wordmark .lc{display:inline-block}
+  .ow{display:inline-block;width:.54em;height:.54em;margin:0 .02em 0 .035em;vertical-align:baseline;position:relative;top:.012em}
+  .ow svg{width:100%;height:100%;display:block;overflow:visible}
+  .wordmark .ow{opacity:0}
+  .sym{position:absolute;width:300px;height:300px;left:810px;top:390px}
+  .sym svg{width:100%;height:100%;overflow:visible}
+  .ln{position:absolute;left:0;top:0;height:3px;background:#fff;border-radius:2px}
+
+  /* Componentes base */
+  .card{background:var(--c2);border:1px solid var(--ln);border-radius:20px;padding:24px 26px}
+  .lab{color:var(--mut);font-size:17px;font-weight:500}
+  .num{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1}
+  .chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:#232323;color:#e4e4e7;font-size:14px;font-weight:600;white-space:nowrap}
+  .chip.a{background:rgba(161,233,52,.14);color:var(--acc)}
+  .bar{height:10px;border-radius:99px;background:#262626;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:#fff}
+  .bar i.a{background:var(--acc)}
+  .av{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;font-weight:700;color:#090909;background:#fff;flex:none}
+
+  /* Cena 2 · elementos caóticos */
+  .ci{position:absolute;background:var(--c2);border:1px solid #2a2a2a;border-radius:18px;padding:16px 20px 16px 16px;display:flex;align-items:center;gap:14px;
+    font-size:19px;font-weight:500;white-space:nowrap;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .ci .ic{width:46px;height:46px;border-radius:13px;background:#232323;display:grid;place-items:center;font-size:22px;flex:none}
+  .ci .ic.m{border-radius:50%;background:#fff;color:#090909;font-weight:700;font-size:18px}
+  .ci .ic.m.a{background:var(--acc)}
+  .ci .t{font-weight:600;font-size:19px}
+  .ci .m{color:var(--mut);font-size:15px;margin-top:3px}
+  .ci.msg{border-radius:24px 24px 24px 6px}
+  .ci.kc{display:block;padding:18px 20px;min-width:250px}
+  .ci.kc .t{margin-top:12px}
+  .ci.q{padding:14px 22px;border-radius:999px;font-weight:600;background:#1b1b1b}
+  .ci.q b{color:var(--acc);margin-right:10px}
+
+  /* Cena 3 · painel */
+  .dashwin{position:absolute;width:1500px;height:740px;display:grid;grid-template-columns:250px 1fr;background:#0e0e0e;border:1px solid #222;border-radius:28px;box-shadow:0 50px 140px rgba(0,0,0,.7)}
+  #dash{left:210px;top:290px}
+  .side{border-right:1px solid #1e1e1e;padding:34px 24px;display:flex;flex-direction:column;gap:34px}
+  .mini-wm{font-size:38px;font-weight:700;letter-spacing:-.05em;white-space:nowrap;padding-left:8px}
+  .nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-radius:14px;color:var(--mut);font-size:19px;font-weight:500}
+  .nav.on{background:#1b1b1b;color:#fff}
+  .nav .nd{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+  .side-card{margin-top:auto;background:#151515;border:1px solid #242424;border-radius:18px;padding:18px}
+  .dmain{padding:30px 32px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:76px 150px 1fr;gap:20px;min-height:0}
+  .dhead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  .dhead h3{font-size:38px;font-weight:700;letter-spacing:-.03em}
+  .dright{display:flex;gap:14px;align-items:center}
+  .srch{height:50px;width:290px;border-radius:14px;background:#151515;border:1px solid #242424;color:#71717a;display:flex;align-items:center;padding:0 18px;font-size:17px}
+  .btnA{height:50px;padding:0 22px;border-radius:14px;background:var(--acc);color:#090909;font-weight:700;font-size:17px;display:flex;align-items:center;white-space:nowrap}
+  .stat{display:flex;flex-direction:column;justify-content:space-between;padding:22px 24px}
+  .stat .row{display:flex;align-items:flex-end;justify-content:space-between}
+  .disc{grid-column:1/3}
+  .ctitle{display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:600;margin-bottom:12px}
+  .drow{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:18px;height:56px;font-size:19px;font-weight:500}
+  .drow .dp{text-align:right;color:var(--mut)}
+  .task{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid #222}
+  .task:last-child{border-bottom:0}
+  .cb{width:28px;height:28px;border-radius:9px;border:2px solid #3f3f46;display:grid;place-items:center;font-size:15px;font-weight:800;flex:none}
+  .task.done .cb{background:var(--acc);border-color:var(--acc);color:#090909}
+  .task.done .tt{color:var(--mut);text-decoration:line-through}
+  .tt{font-size:19px;font-weight:600}
+
+  /* Cena 4 · Kanban */
+  #board{position:absolute;left:190px;top:300px;width:1540px;height:560px}
+  .col{position:absolute;top:0;width:500px;height:560px;background:#101010;border:1px solid #1f1f1f;border-radius:26px}
+  .ch{display:flex;align-items:center;gap:12px;padding:26px;font-size:23px;font-weight:600}
+  .cdot{width:10px;height:10px;border-radius:50%;background:#52525b}
+  .c2 .cdot{background:#fff}.c3 .cdot{background:var(--acc)}
+  .cnt{min-width:34px;height:30px;border-radius:99px;background:#222;color:#d4d4d8;font-size:16px;display:grid;place-items:center;padding:0 10px;margin-left:auto}
+  .c3 .cnt{background:rgba(161,233,52,.15);color:var(--acc)}
+  .kcard{position:absolute;left:0;top:0;width:460px;height:128px;background:#181818;border:1px solid #2a2a2a;border-radius:20px;padding:18px 20px;box-shadow:0 0 0 rgba(0,0,0,0)}
+  .ktitle{font-size:23px;font-weight:600;margin-top:12px;letter-spacing:-.01em}
+  .kmeta{color:var(--mut);font-size:16px;margin-top:6px}
+  .kav{position:absolute;right:18px;top:16px;display:flex}
+  .kav .av{width:36px;height:36px;border:3px solid #181818;margin-left:-10px;font-size:13px}
+  .kchk{position:absolute;right:20px;bottom:18px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#090909;display:grid;place-items:center;font-weight:800;font-size:16px}
+
+  /* Cena 5 · calendário */
+  #cal{position:absolute;left:140px;top:270px;width:1120px;height:760px;background:#101010;border:1px solid #1f1f1f;border-radius:26px}
+  .chead{position:absolute;left:92px;top:22px;right:28px;height:70px;display:grid;grid-template-columns:repeat(7,1fr)}
+  .dh{text-align:center}
+  .dh small{display:block;color:var(--mut);font-size:15px;font-weight:500}
+  .dh b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:20px;margin-top:3px}
+  .dh.today b{background:var(--acc);color:#090909}
+  .cgrid{position:absolute;left:92px;right:28px;top:98px;bottom:28px}
+  .hl{position:absolute;left:0;right:0;height:1px;background:#1f1f1f}
+  .vl{position:absolute;top:0;bottom:0;width:1px;background:#191919}
+  .hlab{position:absolute;left:-64px;width:50px;text-align:right;color:#71717a;font-size:14px;font-weight:500;transform:translateY(-50%)}
+  .ev{position:absolute;border-radius:12px;padding:10px 12px;background:#1c1c1c;border-left:4px solid #fff;overflow:hidden;transform-origin:50% 0}
+  .ev b{display:block;font-size:16px;font-weight:600;line-height:1.2}
+  .ev span{display:block;color:var(--mut);font-size:13px;margin-top:5px}
+  .ev.a{background:rgba(161,233,52,.12);border-left-color:var(--acc)}
+  .ev.g{border-left-color:#71717a}
+  .now{position:absolute;height:2px;background:var(--acc);transform-origin:0 50%}
+  .now::before{content:'';position:absolute;left:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+  #st5{position:absolute;left:1300px;top:270px;width:480px;height:760px;display:flex;flex-direction:column;gap:18px}
+  .s5c{height:150px;display:flex;flex-direction:column;justify-content:space-between}
+  .s5c .row{display:flex;justify-content:space-between;align-items:flex-end}
+  .goal{flex:1}
+  .grow{margin-top:14px}
+  .grow .gl{display:flex;justify-content:space-between;font-size:17px;font-weight:500;margin-bottom:8px}
+  .grow .gl span{color:var(--mut)}
+
+  /* Cena 6 · dispositivos */
+  #laptop{position:absolute;left:360px;top:236px;width:1200px;height:760px}
+  .scr{position:relative;width:1200px;height:720px;background:#050505;border:12px solid #1d1d1f;border-radius:30px 30px 8px 8px;overflow:hidden}
+  .base{position:relative;left:-90px;width:1380px;height:28px;background:linear-gradient(#2c2c2e,#141415);border-radius:0 0 26px 26px}
+  .base::before{content:'';position:absolute;left:50%;top:0;width:180px;height:10px;margin-left:-90px;background:#0e0e0f;border-radius:0 0 12px 12px}
+  #phone{position:absolute;left:770px;top:250px;width:380px;height:780px;border-radius:60px;background:#0b0b0b;border:10px solid #1d1d1f;padding:18px 22px;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.7)}
+  .island{position:absolute;left:50%;top:12px;width:110px;height:32px;margin-left:-55px;background:#000;border-radius:20px}
+  .pst{display:flex;justify-content:space-between;font-size:15px;font-weight:600;padding:2px 12px 0}
+  .pgreet{margin-top:26px}
+  .pgreet small{color:var(--mut);font-size:15px}
+  .pgreet h4{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:2px}
+  .pstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .pstc{background:#161616;border:1px solid #242424;border-radius:16px;padding:12px 14px}
+  .pstc b{display:block;font-size:26px;letter-spacing:-.03em}
+  .pstc span{color:var(--mut);font-size:13px}
+  .pquiz{margin-top:14px;background:#141414;border:1px solid #262626;border-radius:22px;padding:16px}
+  .pq{font-size:23px;font-weight:700;margin:12px 0;letter-spacing:-.02em}
+  .pans{display:grid;gap:8px}
+  .pa{height:46px;border-radius:14px;border:1.5px solid #2e2e2e;display:flex;align-items:center;padding:0 16px;font-size:18px;font-weight:600}
+  .pfb{margin-top:10px;color:var(--acc);font-weight:700;font-size:16px}
+  .pnav{position:absolute;left:0;right:0;bottom:0;height:70px;border-top:1px solid #1e1e1e;background:#0b0b0b;display:flex;justify-content:space-around;align-items:center;color:#71717a;font-size:13px;font-weight:600}
+  .pnav .on{color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · Abertura -->
+  <div class="scene" id="s1">
+    <div class="layer" id="ln1"></div>
+    <div class="sym" id="sym1"></div>
+    <div class="wordmark" id="wm1" style="top:450px;font-size:180px"><span class="lt">Studyp</span><span class="ow"></span><span class="lt">p</span></div>
+  </div>
+
+  <!-- 2 · Rápido -->
+  <div class="scene" id="s2">
+    <div class="layer" id="chaos"></div>
+    <div class="title center" id="t2" data-t="Rápido." style="top:410px;font-size:240px"></div>
+    <div class="sub center" id="u2" style="top:690px">Um quiz de 10 perguntas, gerado por IA em segundos.</div>
+  </div>
+
+  <!-- 3 · Personalizado -->
+  <div class="scene" id="s3">
+    <div class="title center" id="t3" data-t="Personalizado." style="top:440px;font-size:200px"></div>
+    <div id="dash" class="dashwin">
+      <aside class="side wdg">
+        <div class="mini-wm">Studyp<span class="ow"></span>p</div>
+        <nav style="display:grid;gap:6px">
+          <div class="nav on"><span class="nd"></span>Início</div>
+          <div class="nav">Disciplinas</div>
+          <div class="nav">Quizzes</div>
+          <div class="nav">Calendário</div>
+          <div class="nav">Progresso</div>
+        </nav>
+        <div class="side-card">
+          <div class="lab" style="font-size:15px">Plano de estudo</div>
+          <div style="font-weight:700;font-size:20px;margin-top:6px">Testes de dezembro</div>
+          <div class="bar" style="margin-top:14px"><i class="a" style="width:68%"></i></div>
+          <div class="lab" style="margin-top:10px;font-size:15px">68% concluído</div>
+        </div>
+      </aside>
+      <main class="dmain">
+        <header class="dhead wdg">
+          <div><h3>Olá, Marta 👋</h3><div class="lab" style="margin-top:4px">Tens 3 tarefas para hoje · domingo, 13 dez</div></div>
+          <div class="dright"><div class="srch">Pesquisar temas…</div><div class="btnA">＋ Novo quiz</div><span class="av" style="width:50px;height:50px;background:var(--acc);font-size:18px">M</span></div>
+        </header>
+        <div class="card stat wdg"><div class="lab">Quizzes feitos</div><div class="row"><span class="num" data-count="24">24</span><span class="chip">+6 esta semana</span></div></div>
+        <div class="card stat wdg"><div class="lab">Média de acertos</div><div class="row"><span class="num" data-count="82" data-suf="%">82%</span><span class="chip a">▲ 4%</span></div></div>
+        <div class="card stat wdg"><div class="lab">Dias seguidos</div><div class="row"><span class="num"><span data-count="5">5</span> 🔥</span><span class="chip">Recorde: 9</span></div></div>
+        <div class="card disc wdg">
+          <div class="ctitle">As minhas disciplinas <span class="lab">5 disciplinas · 11 temas</span></div>
+          <div class="drow"><span>Matemática</span><div class="bar"><i class="a" style="width:72%"></i></div><span class="dp">72%</span></div>
+          <div class="drow"><span>Português</span><div class="bar"><i style="width:58%"></i></div><span class="dp">58%</span></div>
+          <div class="drow"><span>Ciências Naturais</span><div class="bar"><i class="a" style="width:86%"></i></div><span class="dp">86%</span></div>
+          <div class="drow"><span>Inglês</span><div class="bar"><i style="width:64%"></i></div><span class="dp">64%</span></div>
+          <div class="drow"><span>História</span><div class="bar"><i style="width:41%"></i></div><span class="dp">41%</span></div>
+        </div>
+        <div class="card wdg">
+          <div class="ctitle">Tarefas de hoje <span class="chip a">1/4</span></div>
+          <div class="task done"><span class="cb">✓</span><div><div class="tt">Quiz · Frações</div><div class="lab" style="font-size:15px">Matemática · 9/10</div></div></div>
+          <div class="task"><span class="cb"></span><div><div class="tt">Rever Sistema digestivo</div><div class="lab" style="font-size:15px">Ciências · 20 min</div></div></div>
+          <div class="task"><span class="cb"></span><div><div class="tt">Ficha · Present Simple</div><div class="lab" style="font-size:15px">Inglês · 15 exercícios</div></div></div>
+          <div class="task"><span class="cb"></span><div><div class="tt">Quiz geral · História</div><div class="lab" style="font-size:15px">Teste na sexta</div></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 4 · Estudos alinhados -->
+  <div class="scene" id="s4">
+    <div class="title" id="t4" data-t="Estudos alinhados." style="left:186px;top:80px;font-size:110px"></div>
+    <div class="sub" id="u4" style="left:192px;top:214px">Cada tema no sítio certo, do “por fazer” ao “concluído”.</div>
+    <div id="board">
+      <div class="col c1" style="left:0"><div class="ch"><span class="cdot"></span>Por fazer<span class="cnt" id="cntA">3</span></div></div>
+      <div class="col c2" style="left:520px"><div class="ch"><span class="cdot"></span>Em curso<span class="cnt" id="cntB">2</span></div></div>
+      <div class="col c3" style="left:1040px"><div class="ch"><span class="cdot"></span>Concluído<span class="cnt" id="cntC">1</span></div></div>
+    </div>
+  </div>
+
+  <!-- 5 · Estudo em movimento -->
+  <div class="scene" id="s5">
+    <div class="title" id="t5" data-t="Estudo em movimento." style="left:136px;top:80px;font-size:110px"></div>
+    <div class="sub" id="u5" style="left:142px;top:214px">A tua semana de estudo, planeada e medida.</div>
+    <div id="cal"><div class="chead" id="chead"></div><div class="cgrid" id="cgrid"></div></div>
+    <div id="st5">
+      <div class="card s5c"><div class="lab">Horas de estudo</div><div class="row"><span class="num"><span id="n1">0</span> h</span><span class="chip a">▲ 2,5 h</span></div></div>
+      <div class="card s5c"><div class="lab">Perguntas respondidas</div><div class="row"><span class="num" id="n2">0</span><span class="chip">esta semana</span></div></div>
+      <div class="card s5c"><div class="lab">Taxa de acertos</div><div class="row"><span class="num"><span id="n3">0</span>%</span><span class="chip a">▲ 4%</span></div></div>
+      <div class="card goal">
+        <div class="ctitle" style="margin-bottom:0">Meta semanal</div>
+        <div class="grow"><div class="gl">Matemática <span>80%</span></div><div class="bar"><i class="a gbar" style="width:80%"></i></div></div>
+        <div class="grow"><div class="gl">Ciências Naturais <span>90%</span></div><div class="bar"><i class="a gbar" style="width:90%"></i></div></div>
+        <div class="grow"><div class="gl">Inglês <span>65%</span></div><div class="bar"><i class="gbar" style="width:65%"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 · Tudo num só lugar -->
+  <div class="scene" id="s6">
+    <div class="title center" id="t6" data-t="Tudo num só lugar." style="top:64px;font-size:96px"></div>
+    <div id="laptop"><div class="scr"></div><div class="base"></div></div>
+    <div id="phone">
+      <div class="island"></div>
+      <div class="pst"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="pgreet"><small>Domingo, 13 dez</small><h4>Olá, Marta</h4></div>
+      <div class="pstats"><div class="pstc"><b>24</b><span>quizzes feitos</span></div><div class="pstc"><b class="acc">82%</b><span>média</span></div></div>
+      <div class="pquiz">
+        <span class="chip a">Matemática · Frações</span>
+        <div class="lab" style="margin-top:12px;font-size:14px;display:flex;justify-content:space-between"><span>Pergunta 3/10</span><span>Escolha múltipla</span></div>
+        <div class="bar" style="margin-top:8px;height:6px"><i class="a" style="width:30%"></i></div>
+        <div class="pq">Quanto é 3/4 + 1/8?</div>
+        <div class="pans">
+          <div class="pa">4/12</div>
+          <div class="pa" id="paOk">7/8</div>
+          <div class="pa">1</div>
+          <div class="pa">5/8</div>
+        </div>
+        <div class="pfb" id="pfb">Muito bem! +1 ⭐</div>
+      </div>
+      <div class="pnav"><span class="on">Início</span><span>Quizzes</span><span>Agenda</span><span>Perfil</span></div>
+    </div>
+    <div class="ci" id="c6a" style="left:70px;top:250px"><div class="ic">📝</div><div><div class="t">Quiz pronto</div><div class="m">10 perguntas · Frações</div></div></div>
+    <div class="ci" id="c6b" style="left:110px;top:800px">
+      <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="#262626" stroke-width="6"/><circle cx="28" cy="28" r="23" fill="none" stroke="#A1E934" stroke-width="6" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="26" transform="rotate(-90 28 28)"/></svg>
+      <div><div class="t">82%</div><div class="m">Média de acertos</div></div>
+    </div>
+    <div class="ci" id="c6c" style="left:1480px;top:160px"><div class="ic">🔥</div><div><div class="t">5 dias seguidos</div><div class="m">Recorde: 9</div></div></div>
+    <div class="ci" id="c6d" style="left:1040px;top:900px"><div class="ic">⭐</div><div><div class="t">+1 Resposta certa</div><div class="m">Frações · 3/10</div></div></div>
+  </div>
+
+  <!-- 7 · Final -->
+  <div class="scene" id="s7">
+    <div class="layer" id="ln7"></div>
+    <div class="sym" id="sym7"></div>
+    <div class="wordmark" id="wm7" style="top:390px;font-size:180px"><span class="lt">Studyp</span><span class="ow"></span><span class="lt">p</span></div>
+    <div class="title center" id="tag7" data-t="Rápido. Personalizado." style="top:628px;font-size:62px;font-weight:600;letter-spacing:-.025em"></div>
+    <div id="bar7" style="position:absolute;left:900px;top:735px;width:120px;height:4px;border-radius:4px;background:var(--acc)"></div>
+  </div>
+
+  <div class="vignette"></div>
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  if (!window.gsap) {
+    stage.innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#A1A1AA;font:500 32px sans-serif">Não foi possível carregar o GSAP. Verifica a ligação à internet.</div>';
+    stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth/1920, innerHeight/1080) + ')';
+    return;
+  }
+
+  /* ---------- Palco 1920×1080 ajustado à janela ---------- */
+  let S = 1;
+  function fit(){ S = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `translate(-50%,-50%) scale(${S})`; }
+  fit(); addEventListener('resize', fit);
+  function rectIn(el){ const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return {x:(r.left-s.left)/S, y:(r.top-s.top)/S, w:r.width/S, h:r.height/S}; }
+
+  /* ---------- Utilitários ---------- */
+  let seed = 11;
+  function rnd(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  const R = (a,b) => a + (b-a) * rnd();
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  // Símbolo: círculo dividido em quatro segmentos (um em destaque).
+  function arc(r,a0,a1){ const p = a => [50 + r*Math.cos(a*Math.PI/180), 50 + r*Math.sin(a*Math.PI/180)]; const [x0,y0] = p(a0), [x1,y1] = p(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+  function symbol(){ let s = '<svg viewBox="0 0 100 100">'; for (let i=0;i<4;i++){ s += `<path class="seg" d="${arc(38,-90+i*90+8,-90+(i+1)*90-8)}" fill="none" stroke="${i===0?'#A1E934':'#FFFFFF'}" stroke-width="17"/>`; } return s + '</svg>'; }
+
+  // Título revelado palavra a palavra (o ponto final fica em destaque).
+  function split(el){ el.innerHTML = el.dataset.t.split(' ').map(w => `<span class="w"><span class="wi">${w.replace(/\.$/, '<span class="acc">.</span>')}</span></span>`).join(' '); }
+
+  // Rasto (echo trail): cópias que seguem o mesmo movimento com atraso e a desvanecer.
+  function echo(e, vars, n = 3, gap = .045){
+    if (!e || !e.parentNode) return;
+    const base = parseFloat(getComputedStyle(e).opacity) || 1;
+    for (let i = 1; i <= n; i++){
+      const g = e.cloneNode(true);
+      g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+      Object.assign(g.style, {position:'absolute', left:e.offsetLeft+'px', top:e.offsetTop+'px', right:'auto', bottom:'auto', width:e.offsetWidth+'px', height:e.offsetHeight+'px', margin:'0', pointerEvents:'none'});
+      e.parentNode.insertBefore(g, e);
+      gsap.set(g, {opacity: base * (.5 - i*.12)});
+      gsap.to(g, Object.assign({}, vars, {opacity:0, delay:i*gap, onComplete:() => g.remove()}));
+    }
+  }
+  function eto(tl, e, vars, t, n){ tl.to(e, Object.assign({}, vars), t); tl.call(() => echo(e, vars, n), null, t); }
+
+  function reveal(tl, sel, t, st = .09){ tl.fromTo($$(sel + ' .wi'), {yPercent:115}, {yPercent:0, duration:.85, stagger:st, ease:'expo.out'}, t); }
+  function fadeUp(tl, sel, t){ tl.fromTo(sel, {opacity:0, y:24}, {opacity:1, y:0, duration:.7, ease:'expo.out'}, t); }
+  function count(tl, el, to, t, dur, dec = 0, suf = ''){ const o = {v:0}; el.textContent = (0).toFixed(dec).replace('.', ',') + suf; tl.to(o, {v:to, duration:dur, ease:'power2.out', onUpdate:() => { el.textContent = o.v.toFixed(dec).replace('.', ',') + suf; }}, t); }
+  const show = (tl, s, t) => tl.set(s, {visibility:'visible'}, t);
+  const hide = (tl, s, t) => tl.set(s, {visibility:'hidden'}, t);
+
+  // Linhas brancas que convergem para formar o símbolo.
+  function lines(tl, cont, n, t0){
+    for (let i = 0; i < n; i++){
+      const ln = document.createElement('div'); ln.className = 'ln';
+      const w = R(50,160); ln.style.width = w + 'px'; cont.appendChild(ln);
+      const a = (i/n)*360 + R(-8,8), rad = a*Math.PI/180;
+      const tx = 960 + 114*Math.cos(rad) - w/2, ty = 540 + 114*Math.sin(rad) - 1.5;
+      gsap.set(ln, {x:R(-100,1900), y:R(-40,1080), rotation:R(-90,90), opacity:0});
+      const st = t0 + R(0,.35);
+      tl.to(ln, {opacity:.9, duration:.25, ease:'none'}, st);
+      tl.to(ln, {x:tx, y:ty, rotation:a+90, scaleX:.2, duration:1.1, ease:'expo.inOut'}, st);
+      tl.to(ln, {opacity:0, duration:.25, ease:'none'}, st + .95);
+    }
+  }
+
+  /* ---------- Construção de conteúdos ---------- */
+  function buildContent(){
+    $$('.ow').forEach(o => o.innerHTML = symbol());
+    $('#sym1').innerHTML = symbol();
+    $('#sym7').innerHTML = symbol();
+    $$('[data-t]').forEach(split);
+    $$('.wordmark .lt').forEach(l => l.innerHTML = [...l.textContent].map(c => `<span class="lc">${c}</span>`).join(''));
+
+    // Cópia do painel para o ecrã do portátil (antes de qualquer estado inicial do GSAP).
+    const clone = $('#dash').cloneNode(true);
+    clone.removeAttribute('id'); clone.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    clone.style.cssText = 'left:0;top:58px;transform:scale(.784);transform-origin:0 0;box-shadow:none';
+    $('#laptop .scr').appendChild(clone);
+
+    // Cena 2: dezenas de cartões, notificações e mensagens.
+    const pool = [
+      {k:'', h:'<div class="ic">📝</div><div><div class="t">Quiz de Frações pronto</div><div class="m">10 perguntas · agora</div></div>'},
+      {k:'msg', h:'<div class="ic m a">M</div><div><div class="t">Marta</div><div class="m">Fazes o quiz de Inglês comigo?</div></div>'},
+      {k:'kc', h:'<span class="chip">Matemática</span><div class="t">Equações</div><div class="m">Quiz geral · 10 perguntas</div>'},
+      {k:'q', h:'<b>?</b>3/4 + 1/8 = ?'},
+      {k:'', h:'<div class="ic">⏰</div><div><div class="t">Teste de História na sexta</div><div class="m">Lembrete · 9:00</div></div>'},
+      {k:'', h:'<div class="ic">🔥</div><div><div class="t">5 dias seguidos!</div><div class="m">Continua assim</div></div>'},
+      {k:'msg', h:'<div class="ic m">J</div><div><div class="t">João</div><div class="m">Já percebeste as equações?</div></div>'},
+      {k:'kc', h:'<span class="chip a">Ciências Naturais</span><div class="t">Sistema digestivo</div><div class="m">7/10 certas</div>'},
+      {k:'', h:'<div class="ic">⭐</div><div><div class="t">+1 Resposta certa</div><div class="m">Present Simple</div></div>'},
+      {k:'q', h:'<b>V/F</b>O estômago produz bílis.'},
+      {k:'', h:'<div class="ic">📚</div><div><div class="t">Novo tema adicionado</div><div class="m">Português · Classes de palavras</div></div>'},
+      {k:'msg', h:'<div class="ic m">R</div><div><div class="t">Rita</div><div class="m">Partilhas os apontamentos? 🙏</div></div>'},
+      {k:'kc', h:'<span class="chip">História</span><div class="t">Expansão marítima</div><div class="m">Em curso</div>'},
+      {k:'', h:'<div class="ic">✅</div><div><div class="t">Ficha concluída</div><div class="m">Inglês · 9/10</div></div>'},
+      {k:'q', h:'<b>?</b>Qual é o sujeito da frase?'},
+      {k:'', h:'<div class="ic">📈</div><div><div class="t">Média subiu para 82%</div><div class="m">Esta semana</div></div>'},
+      {k:'msg', h:'<div class="ic m">T</div><div><div class="t">Tomás</div><div class="m">Amanhã revemos Ciências?</div></div>'},
+      {k:'kc', h:'<span class="chip">Inglês</span><div class="t">Vocabulary</div><div class="m">20 palavras</div>'},
+      {k:'', h:'<div class="ic">🧠</div><div><div class="t">Revisão sugerida</div><div class="m">Portugal Medieval</div></div>'},
+      {k:'q', h:'<b>?</b>Área do círculo?'}
+    ];
+    const box = $('#chaos');
+    function make(spec, cx, cy, s, o){
+      const el = document.createElement('div'); el.className = 'ci ' + spec.k; el.innerHTML = spec.h; box.appendChild(el);
+      el.style.left = (cx - el.offsetWidth/2) + 'px'; el.style.top = (cy - el.offsetHeight/2) + 'px';
+      el._d = {cx, cy, r:R(-13,13), s, o, delay:R(0,.9)};
+    }
+    let k = 0;
+    for (let i = 0; i < 8; i++){ let cx, cy; do { cx = R(80,1840); cy = R(60,1020); } while (cx > 420 && cx < 1500 && cy > 330 && cy < 760); make(pool[k++ % pool.length], cx, cy, .72, .32); }
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++){
+      const cx = 160 + 320*c, cy = 108 + 216*r;
+      if (cx > 480 && cx < 1440 && cy > 360 && cy < 720) continue;
+      make(pool[k++ % pool.length], cx + R(-50,50), cy + R(-36,36), 1, 1);
+    }
+
+    // Cena 4: cartões do Kanban.
+    const kdata = [
+      ['k1','Matemática','Quiz · Frações','10 perguntas',['M']],
+      ['k2','Ciências Naturais','Resumo · Sistema digestivo','3 páginas',['R']],
+      ['k3','Inglês','Ficha · Present Simple','15 exercícios',['M','J']],
+      ['k4','Matemática','Rever Equações','Quiz geral · 10 perguntas',['J']],
+      ['k5','Inglês','Vocabulary · 20 palavras','Verdadeiro ou falso',['T','M']],
+      ['k6','História','Quiz · Expansão marítima','9/10 certas',['M']]
+    ];
+    const avc = {M:'#A1E934', J:'#FFFFFF', R:'#A1A1AA', T:'#E4E4E7'};
+    kdata.forEach(([id,sub,t,m,avs]) => {
+      const c = document.createElement('div'); c.className = 'kcard'; c.id = id;
+      c.innerHTML = `<span class="chip">${sub}</span><div class="kav">${avs.map(a => `<span class="av" style="background:${avc[a]}">${a}</span>`).join('')}</div><div class="ktitle">${t}</div><div class="kmeta">${m}</div><div class="kchk">✓</div>`;
+      $('#board').appendChild(c);
+    });
+
+    // Cena 5: calendário semanal.
+    const days = [['Seg',7],['Ter',8],['Qua',9],['Qui',10],['Sex',11],['Sáb',12],['Dom',13]];
+    $('#chead').innerHTML = days.map(([d,n],i) => `<div class="dh${i===6?' today':''}"><small>${d}</small><b>${n}</b></div>`).join('');
+    const g = $('#cgrid'), CW = 1000/7, HH = 634/4;
+    let gh = '';
+    for (let h = 0; h <= 4; h++) gh += `<div class="hl" style="top:${h*HH}px"></div><div class="hlab" style="top:${h*HH}px">${16+h}:00</div>`;
+    for (let d = 1; d < 7; d++) gh += `<div class="vl" style="left:${d*CW}px"></div>`;
+    const evs = [
+      [0,16.5,17.5,'a','Matemática','Frações · quiz'],
+      [1,17,18,'','Inglês','Vocabulary'],
+      [2,16,17,'a','Ciências','Sistema digestivo'],
+      [2,18,19,'g','Quiz','Equações'],
+      [3,17.5,18.5,'','História','Expansão marítima'],
+      [4,16,17,'g','Português','Classes de palavras'],
+      [5,18,19.5,'a','Quiz geral','Matemática'],
+      [6,16.5,17.25,'','Revisão','Semana toda'],
+      [6,18,19,'a','Inglês','Present Simple']
+    ];
+    evs.forEach(([d,s,e,c,b,sp]) => { gh += `<div class="ev ${c}" style="left:${d*CW+5}px;top:${(s-16)*HH+4}px;width:${CW-10}px;height:${(e-s)*HH-8}px"><b>${b}</b><span>${sp}</span></div>`; });
+    gh += `<div class="now" style="left:${6*CW}px;top:${(17.4-16)*HH}px;width:${CW}px"></div>`;
+    g.innerHTML = gh;
+  }
+
+  /* ---------- Linha temporal (30 s) ---------- */
+  function buildTimeline(){
+    const tl = gsap.timeline({defaults:{ease:'expo.out'}, paused:true});
+    window.studypopTimeline = tl;
+
+    // Medições do logótipo (posição do "o" dentro do nome).
+    const o1 = rectIn($('#wm1 .ow')), o7 = rectIn($('#wm7 .ow'));
+    const toO = o => ({x:o.x + o.w/2 - 960, y:o.y + o.h/2 - 540, scale:o.w/300});
+    gsap.set($$('.sym .seg'), {strokeDasharray:52, strokeDashoffset:52});
+
+    /* 1 · Abertura (0 – 4,1 s) */
+    show(tl, '#s1', 0);
+    lines(tl, $('#ln1'), 24, .1);
+    tl.fromTo('#sym1', {rotation:-120, scale:.8}, {rotation:0, scale:1, duration:1.6}, .95);
+    tl.to('#sym1 .seg', {strokeDashoffset:0, duration:.75, stagger:.1, ease:'power3.out'}, 1.0);
+    tl.to('#sym1', {...toO(o1), duration:.9, ease:'expo.inOut'}, 2.0);
+    tl.fromTo('#wm1', {scale:.84}, {scale:1, duration:1.4}, 2.05);
+    tl.fromTo('#wm1 .lc', {opacity:0, y:36}, {opacity:1, y:0, duration:.8, stagger:.035}, 2.1);
+    tl.set('#sym1', {opacity:0}, 2.9);
+    tl.set('#wm1 .ow', {opacity:1}, 2.9);
+    eto(tl, $('#wm1'), {scale:1.18, opacity:0, duration:.45, ease:'power3.in'}, 3.65);
+    hide(tl, '#s1', 4.15);
+
+    /* 2 · Rápido (4,0 – 8,4 s) */
+    show(tl, '#s2', 4.0);
+    const items = $$('#chaos .ci');
+    items.forEach(el => {
+      const d = el._d;
+      tl.fromTo(el, {opacity:0, scale:.45, rotation:d.r + R(-35,35), x:(960-d.cx)*.45, y:(540-d.cy)*.45},
+        {opacity:d.o, scale:d.s, rotation:d.r, x:0, y:0, duration:.9}, 4.0 + d.delay);
+      tl.to(el, {x:R(-24,24), y:R(-30,30), rotation:d.r + R(-4,4), duration:1.35, ease:'sine.inOut'}, 6.0);
+    });
+    reveal(tl, '#t2', 4.75);
+    fadeUp(tl, '#u2', 5.2);
+    items.slice().sort((a,b) => Math.hypot(a._d.cx-960,a._d.cy-540) - Math.hypot(b._d.cx-960,b._d.cy-540)).forEach((el,i) => {
+      const d = el._d, dx = d.cx-960, dy = d.cy-540, len = Math.hypot(dx,dy) || 1;
+      eto(tl, el, {x:dx/len*1300, y:dy/len*850, rotation:d.r + R(-40,40), scale:d.s*.8, opacity:0, duration:.7, ease:'power3.in'}, 7.35 + i*.012);
+    });
+    eto(tl, $('#t2'), {scale:1.25, opacity:0, duration:.5, ease:'power3.in'}, 7.55);
+    tl.to('#u2', {opacity:0, y:-20, duration:.35, ease:'power2.in'}, 7.5);
+    hide(tl, '#s2', 8.45);
+
+    /* 3 · Personalizado (8,3 – 12,9 s) */
+    show(tl, '#s3', 8.3);
+    reveal(tl, '#t3', 8.35);
+    tl.to('#t3', {y:-390, scale:.46, duration:1, ease:'expo.inOut'}, 9.15);
+    tl.fromTo('#dash', {opacity:0, scale:1.05}, {opacity:1, scale:1, duration:.9}, 9.45);
+    $$('#dash .wdg').forEach((w,i) => {
+      tl.fromTo(w, {x:R(-900,900), y:R(-520,520), rotation:R(-25,25), scale:R(.6,.9), opacity:0},
+        {x:0, y:0, rotation:0, scale:1, opacity:1, duration:1.1}, 9.4 + i*.07);
+    });
+    tl.from('#dash .bar i', {width:0, duration:1, stagger:.06, ease:'power3.out'}, 10.3);
+    $$('#dash [data-count]').forEach(el => count(tl, el, +el.dataset.count, 10.1, 1.3, 0, el.dataset.suf || ''));
+    tl.fromTo('#s3', {scale:1}, {scale:1.03, duration:3.4, ease:'none'}, 9.5);
+    eto(tl, $('#t3'), {x:-650, opacity:0, duration:.5, ease:'power3.in'}, 12.5);
+    eto(tl, $('#dash'), {x:-750, opacity:0, duration:.5, ease:'power3.in'}, 12.55);
+    hide(tl, '#s3', 13.15);
+
+    /* 4 · Estudos alinhados (12,8 – 17,6 s) */
+    show(tl, '#s4', 12.8);
+    const X = c => c*520 + 20, Y = s => 84 + s*146;
+    const pos = {k1:[0,0], k2:[0,1], k3:[0,2], k4:[1,0], k5:[1,1], k6:[2,0]};
+    Object.entries(pos).forEach(([id,[c,s]]) => gsap.set('#'+id, {x:X(c), y:Y(s)}));
+    gsap.set('.kchk', {scale:0, opacity:0}); gsap.set('#k6 .kchk', {scale:1, opacity:1});
+    tl.fromTo('#board', {x:620, opacity:0}, {x:0, opacity:1, duration:1}, 12.8);
+    reveal(tl, '#t4', 12.9);
+    fadeUp(tl, '#u4', 13.25);
+    tl.fromTo('.kcard', {opacity:0, yPercent:30}, {opacity:1, yPercent:0, duration:.7, stagger:.05}, 13.15);
+    tl.from('.kav .av', {scale:0, duration:.5, stagger:.06, ease:'back.out(3)'}, 13.75);
+    const cnt = (a,b,c) => { $('#cntA').textContent = a; $('#cntB').textContent = b; $('#cntC').textContent = c; };
+    function move(id, c, s, t, done){
+      const el = '#'+id;
+      tl.to(el, {scale:1.05, rotation:-2.5, boxShadow:'0 30px 70px rgba(0,0,0,.7)', zIndex:5, duration:.2, ease:'power2.out'}, t);
+      tl.to(el, {x:X(c), y:Y(s), duration:.6, ease:'expo.inOut'}, t + .1);
+      tl.to(el, {scale:1, rotation:0, boxShadow:'0 0 0 rgba(0,0,0,0)', zIndex:1, duration:.3, ease:'power2.out'}, t + .65);
+      if (done) tl.to(el + ' .kchk', {scale:1, opacity:1, duration:.4, ease:'back.out(3)'}, t + .7);
+    }
+    const shift = (id, s, t) => tl.to('#'+id, {y:Y(s), duration:.5, ease:'expo.inOut'}, t + .35);
+    move('k4', 2, 1, 14.5, true); shift('k5', 0, 14.5); tl.call(() => cnt(3,1,2), null, 14.9);
+    move('k1', 1, 1, 15.2); shift('k2', 0, 15.2); shift('k3', 1, 15.2); tl.call(() => cnt(2,2,2), null, 15.6);
+    move('k5', 2, 2, 15.9, true); shift('k1', 0, 15.9); tl.call(() => cnt(2,1,3), null, 16.3);
+    tl.to('#s4', {scale:1.6, opacity:0, filter:'blur(10px)', duration:.55, ease:'power3.in'}, 17.05);
+    hide(tl, '#s4', 17.65);
+
+    /* 5 · Estudo em movimento (17,3 – 22,1 s) */
+    show(tl, '#s5', 17.3);
+    tl.fromTo('#s5', {scale:.7, opacity:0}, {scale:1, opacity:1, duration:1.1}, 17.3);
+    tl.to('#s5', {scale:1.035, duration:3.2, ease:'none'}, 18.4);
+    reveal(tl, '#t5', 17.45);
+    fadeUp(tl, '#u5', 17.8);
+    tl.from('.dh', {opacity:0, y:14, duration:.5, stagger:.04}, 17.65);
+    tl.from('.ev', {scaleY:0, opacity:0, duration:.6, stagger:.07, ease:'expo.out'}, 18.0);
+    tl.from('.now', {scaleX:0, duration:.6, ease:'power3.out'}, 18.7);
+    tl.from('#st5 > .card', {x:60, opacity:0, duration:.8, stagger:.1}, 17.85);
+    count(tl, $('#n1'), 12.5, 18.3, 1.6, 1);
+    count(tl, $('#n2'), 186, 18.4, 1.6);
+    count(tl, $('#n3'), 84, 18.5, 1.6);
+    tl.from('.gbar', {width:0, duration:1.1, stagger:.12, ease:'power3.out'}, 18.7);
+    ['#t5','#u5','#cal','#st5'].forEach((s,i) => eto(tl, $(s), {y:-140, opacity:0, duration:.45, ease:'power3.in'}, 21.5 + i*.04, s.length > 3 ? 3 : 2));
+    hide(tl, '#s5', 22.1);
+
+    /* 6 · Tudo num só lugar (21,8 – 27,4 s) */
+    show(tl, '#s6', 21.8);
+    reveal(tl, '#t6', 21.9, .1);
+    gsap.set('#paOk', {backgroundColor:'rgba(161,233,52,0)', borderColor:'#2e2e2e', color:'#FFFFFF'});
+    gsap.set('#pfb', {opacity:0, y:8});
+    tl.fromTo('#laptop', {y:140, opacity:0, scale:.9}, {y:0, opacity:1, scale:1, duration:1}, 21.95);
+    eto(tl, $('#laptop'), {x:-760, scale:.7, opacity:0, duration:.6, ease:'power3.inOut'}, 23.2);
+    tl.fromTo('#phone', {x:760, opacity:0, scale:.9}, {x:0, opacity:1, scale:1, duration:.75}, 23.35);
+    tl.to('#paOk', {backgroundColor:'rgba(161,233,52,.15)', borderColor:'#A1E934', color:'#A1E934', duration:.3, ease:'power2.out'}, 23.95);
+    tl.to('#pfb', {opacity:1, y:0, duration:.4}, 24.05);
+    tl.to('#phone', {x:610, y:20, duration:.8, ease:'expo.inOut'}, 24.3);
+    tl.to('#laptop', {x:-190, scale:.86, opacity:1, duration:.9}, 24.4);
+    ['#c6a','#c6c','#c6d','#c6b'].forEach((s,i) => {
+      tl.fromTo(s, {scale:0, opacity:0, rotation:R(-20,20), x:R(-120,120), y:R(-80,80)},
+        {scale:1, opacity:1, rotation:0, x:0, y:0, duration:.7, ease:'back.out(1.8)'}, 24.85 + i*.12);
+    });
+
+    /* 7 · Final (26,3 – 30 s) */
+    show(tl, '#s7', 26.3);
+    ['#c6b','#c6d','#c6a','#c6c','#phone','#laptop','#t6'].forEach((s,i) => {
+      const e = $(s);
+      const tx = 960 - (e.offsetLeft + e.offsetWidth/2), ty = 540 - (e.offsetTop + e.offsetHeight/2);
+      eto(tl, e, {x:tx, y:ty, scale:.04, rotation:R(-30,30), opacity:0, duration:.75, ease:'power3.in'}, 26.3 + i*.07);
+    });
+    lines(tl, $('#ln7'), 18, 26.45);
+    tl.fromTo('#sym7', {rotation:-180, scale:.2}, {rotation:0, scale:1, duration:1.2}, 26.95);
+    tl.to('#sym7 .seg', {strokeDashoffset:0, duration:.7, stagger:.09, ease:'power3.out'}, 27.0);
+    hide(tl, '#s6', 27.4);
+    tl.to('#sym7', {...toO(o7), duration:.85, ease:'expo.inOut'}, 27.75);
+    tl.fromTo('#wm7', {scale:.84}, {scale:1, duration:1.3}, 27.8);
+    tl.fromTo('#wm7 .lc', {opacity:0, y:36}, {opacity:1, y:0, duration:.8, stagger:.035}, 27.85);
+    tl.set('#sym7', {opacity:0}, 28.6);
+    tl.set('#wm7 .ow', {opacity:1}, 28.6);
+    reveal(tl, '#tag7', 28.65, .14);
+    tl.fromTo('#bar7', {scaleX:0}, {scaleX:1, duration:.8, ease:'expo.inOut'}, 29.0);
+    tl.to({}, {duration:.01}, 29.99);
+
+    tl.play(0);
+  }
+
+  let built = false;
+  const go = () => { if (built) return; built = true; buildContent(); requestAnimationFrame(buildTimeline); };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+  setTimeout(go, 2500);
+})();
+</script>
+</body>
+</html>
